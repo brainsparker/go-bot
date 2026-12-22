@@ -88,9 +88,10 @@ Host uses that registry to resolve the provider.
 | `firecrawl` | Firecrawl Search, web results | Firecrawl API key from [Firecrawl dashboard](https://www.firecrawl.dev/app/api-keys). [Official API](https://docs.firecrawl.dev/api-reference/endpoint/search) |
 | `keenable` | Keenable Search | Optional. Works without a key; a key from the [Keenable console](https://keenable.ai/console) raises rate limits. [Official API](https://docs.keenable.ai/api-reference) |
 | `specstream` | SpecStream Web Search, fast tier | SpecStream API key from [specstream.ai](https://specstream.ai) |
+| `youcom` | You.com Search | Optional. Works without a key through the free You.com MCP server; a key from the [You.com platform](https://you.com/platform) uses the keyed Search API. |
 
 In **Settings → Web search**, set up a service, save its API key, then choose
-**Use provider**. A service that needs no key (Keenable) can be chosen with
+**Use provider**. A service that needs no key (Keenable, You.com) can be chosen with
 **Use provider** right away. Mobile uses **Me → Web search**, with **Save settings** and
 **Save and use**. Saving does not make a search request. The same account catalog
 supplies both clients; no extra environment variables or model names are needed.
@@ -131,6 +132,16 @@ authentication, `speed=fast` and at most 20 results (`num`). Results are read
 from `data.sources`: each keeps its URL, title, `snippet` (or its highlights
 joined when the snippet is empty) and `published` date when present. HTTP 402
 (out of SpecStream credit) maps to a quota error and 429 to rate limiting.
+
+You.com calls the `you-search` tool on `POST https://api.you.com/mcp/free`
+without a key, or `POST https://ydc-index.io/v1/search` with `X-API-Key` once a
+key is saved. MCP requests accept JSON and event-stream replies, and results are
+read from the tool's `structuredContent` or its JSON text content. Both paths
+return the same web results, and at most 50 are requested. Each result keeps its
+URL, title, `description` (or its first snippet when the description is empty)
+and `page_age` when present. An MCP reply with `isError` or a JSON-RPC error is
+treated as an invalid response. HTTP 402 maps to a quota error and 429 to rate
+limiting.
 
 Search and extraction remain distinct:
 search-only providers are not forced to fetch pages. Results use URL/title,
