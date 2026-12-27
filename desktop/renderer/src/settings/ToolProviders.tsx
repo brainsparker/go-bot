@@ -11,6 +11,8 @@ const keyHelp: Record<string, { label: string; url: string }> = {
   firecrawl: { label: 'Firecrawl API key', url: 'https://www.firecrawl.dev/app/api-keys' },
   keenable: { label: 'Keenable API key', url: 'https://keenable.ai/console' },
   specstream: { label: 'SpecStream API key', url: 'https://specstream.ai' },
+  tinyfish: { label: 'TinyFish API key', url: 'https://agent.tinyfish.ai/api-keys' },
+  searchapi: { label: 'SearchApi API key', url: 'https://www.searchapi.io/api_tokens' },
   youcom: { label: 'You.com API key', url: 'https://you.com/platform' },
   deepseek: { label: 'DeepSeek Search API', url: 'https://platform.deepseek.com/' },
   zhipu: { label: 'BigModel API key', url: 'https://bigmodel.cn/usercenter/proj-mgmt/apikeys' },

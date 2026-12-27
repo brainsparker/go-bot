@@ -93,6 +93,8 @@ Host uses that registry to resolve the provider.
 | `firecrawl` | Firecrawl Search, web results | Firecrawl API key from [Firecrawl dashboard](https://www.firecrawl.dev/app/api-keys). [Official API](https://docs.firecrawl.dev/api-reference/endpoint/search) |
 | `keenable` | Keenable Search | Optional. Works without a key; a key from the [Keenable console](https://keenable.ai/console) raises rate limits. [Official API](https://docs.keenable.ai/api-reference) |
 | `specstream` | SpecStream Web Search, fast tier | SpecStream API key from [specstream.ai](https://specstream.ai) |
+| `tinyfish` | TinySearch, TinyFish's web search API | TinyFish API key from [agent.tinyfish.ai](https://agent.tinyfish.ai/api-keys). [Official API](https://docs.tinyfish.ai/tinysearch/api/search) |
+| `searchapi` | SearchApi, Google web results | SearchApi API key from [searchapi.io](https://www.searchapi.io/api_tokens). [Official API](https://www.searchapi.io/docs/google) |
 | `youcom` | You.com Search | Optional. Works without a key through the free You.com MCP server; a key from the [You.com platform](https://you.com/platform) uses the keyed Search API. |
 
 In **Settings → Web search**, set up a service, save its API key, then choose
@@ -137,6 +139,22 @@ authentication, `speed=fast` and at most 20 results (`num`). Results are read
 from `data.sources`: each keeps its URL, title, `snippet` (or its highlights
 joined when the snippet is empty) and `published` date when present. HTTP 402
 (out of SpecStream credit) maps to a quota error and 429 to rate limiting.
+
+TinySearch calls `GET https://api.search.tinyfish.ai/` with `X-API-Key` and
+`X-TF-Client-Name: go-bot`, which names the integration and carries no user
+data. The API takes no result count and returns one page of up to 10 results,
+so the adapter keeps at most 10. Queries over 2000 characters are refused
+before the request. Each result keeps its URL, title, `snippet`
+and `date` when present. HTTP 402 maps to a quota error and 429 to rate
+limiting.
+
+SearchApi calls `GET https://www.searchapi.io/api/v1/search` with Bearer
+authentication and `engine=google`, and reads the first Google results page (up
+to 10 results). Each result keeps its URL, title and snippet, plus a publication
+date when Google shows a calendar date; ages such as "2 days ago" are left out.
+Some URLs are Google redirects (`google.com/goto`), which may not open the
+site directly. They are kept as returned, with the site added to the title when
+SearchApi reports it: `Title (example.com)`. HTTP 429 maps to rate limiting.
 
 You.com calls the `you-search` tool on `POST https://api.you.com/mcp/free`
 without a key, or `POST https://ydc-index.io/v1/search` with `X-API-Key` once a
